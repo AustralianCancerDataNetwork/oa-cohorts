@@ -1335,7 +1335,7 @@ requires-dist = [
     { name = "myst-parser", marker = "extra == 'docs'" },
     { name = "oa-configurator", specifier = ">=2.1.0,<3" },
     { name = "omop-alchemy", extras = ["postgres"], specifier = ">=3.0.1,<4" },
-    { name = "omop-constructs", git = "https://github.com/AustralianCancerDataNetwork/omop-constructs?tag=v0.14.0" },
+    { name = "omop-constructs", git = "https://github.com/AustralianCancerDataNetwork/omop-constructs?tag=v0.15.0" },
     { name = "orm-loader", specifier = ">=3.0.0,<4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0" },
@@ -1393,8 +1393,8 @@ postgres = [
 
 [[package]]
 name = "omop-constructs"
-version = "0.14.0"
-source = { git = "https://github.com/AustralianCancerDataNetwork/omop-constructs?tag=v0.14.0#db4d095c6b40f3cf1c1353a96d8cd17af17eaec4" }
+version = "0.15.0"
+source = { git = "https://github.com/AustralianCancerDataNetwork/omop-constructs?tag=v0.15.0#18f151ac95b498238dcecf9720a631a41f29f6b9" }
 dependencies = [
     { name = "oa-configurator" },
     { name = "omop-alchemy", extra = ["postgres"] },
@@ -1405,7 +1405,7 @@ dependencies = [
 
 [[package]]
 name = "omop-semantics"
-version = "0.8.0"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "linkml" },
@@ -1415,9 +1415,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/9d/854a073862b748ccfe0aa4eb423f5697369c77fb5ed291508f4a2562c49a/omop_semantics-0.8.0.tar.gz", hash = "sha256:4f54ef79308ac0277c168c17a228846130c63e849740c5fff84cc2ca7659f162", size = 208361, upload-time = "2026-11-26T14:05:38.361Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/19/97483adf991d5a91fd94aa20358037241b9bb80818f2497b412117c52369/omop_semantics-0.11.0.tar.gz", hash = "sha256:28c5144d9e8cfef69af7693cf844b0c11a7b91692ff15a6e981fe31f5e19faec", size = 316471, upload-time = "2026-12-02T01:33:23.162Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2e/ef/b97b670c733b71cf2dc1b63a032f174037ccfec1f5b55949b0e5b8b9cff7/omop_semantics-0.8.0-py3-none-any.whl", hash = "sha256:67b187de37724faee6be5621117a645544857557528f836079beb420b0f42783", size = 71667, upload-time = "2026-11-26T14:05:37.043Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/cd/b43eb2648c10b37962f979eafb9bf922b501ceddc215aa32173db8d214e4/omop_semantics-0.11.0-py3-none-any.whl", hash = "sha256:4e9d6d069b23a6b3a5c81947f6fdb81a11ab326905ce693efdc3a395a8293eec", size = 104362, upload-time = "2026-12-02T01:33:21.979Z" },
 ]
 
 [[package]]
