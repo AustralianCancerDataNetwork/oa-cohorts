@@ -193,10 +193,10 @@ scalar rule that names `demog_age_at_dx`.
 
 For clinical users, the most important distinction is between the two diagnosis concept targets:
 
-* `dx_any` asks whether a diagnosis row is present on the episode being evaluated
-* `dx_primary` asks whether the diagnosis belongs to the patient's primary diagnosis episode anchor
+* `dx_any` matches diagnoses on the episode being evaluated and uses the condition start as the event date.
+* `dx_primary` matches diagnoses linked to a top-level episode of care and uses the episode start as the event date.
 
-`dx_primary` is intended for cohort definitions that should be stable at the start of the primary episode of care, rather than changing because later progression or metastatic episodes carry related diagnosis coding.
+`dx_primary` restricts diagnosis rows by episode ID. A diagnosis recorded after the episode began can qualify if it is linked to that episode.
 
 That design is deliberate. It lets the same reporting engine support both:
 

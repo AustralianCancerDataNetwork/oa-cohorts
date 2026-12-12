@@ -21,14 +21,16 @@ This is intentionally object-centric: once a report is executed, downstream payl
 
 ## Diagnosis target semantics
 
-The diagnosis layer now distinguishes between two common clinical questions:
+* `dx_any` matches diagnoses linked to any disease episode and dates them by condition start.
+* `dx_primary` matches diagnoses linked to a top-level episode of care and dates them by episode start. It joins on episode ID, so it can match a diagnosis recorded later if that diagnosis is linked to the top-level episode.
 
-* `dx_any`: any diagnosis row attached to the current disease episode
-* `dx_primary`: diagnosis rows restricted to the patient's primary diagnosis episode anchor
+Use `dx_primary` to define cohorts around top-level episodes of care, such as a lung primary cohort.
 
-In practice, `dx_primary` is the safer target when a cohort or indicator should be defined by the diagnosis present at the start of the primary episode of care, rather than by later progression or metastatic episodes that may carry related diagnosis coding.
+## Authoring vocabulary
 
-That distinction matters most for report definitions that need to answer questions like "was this a lung primary cohort?" rather than the broader question "did this episode ever carry a lung-related diagnosis code?"
+`oa_cohorts.design.design_vocabulary()` returns the rule, window and indicator choices grouped by enum name or policy field name. Each entry includes its enum member name, configuration value and description. For example, `RuleCombination.rule_or` has the configuration value `or`.
+
+The catalogue is available without a database connection. Reserved target values are accepted by the configuration schema and have no shipped executable measurable. Date roles without a binding on the selected measurable use its default event date. See the [measurable reference](docs/measurables.md).
 
 ## What’s here (roughly)
 
