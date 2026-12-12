@@ -8,8 +8,10 @@ import sqlalchemy.orm as so
 from orm_loader.helpers import Base
 
 from ..core import IndicatorGrain
+from ..core.enums import INDICATOR_POLICIES
 from ..core.executability import ExecStatus, IndicatorExecCheck
 from ..core.html_utils import HTMLRenderable, RawHTML
+from ._constraints import policy_constraints
 from .indicator_evaluation import evaluate_indicator, outcome_members
 from .indicator_members import IndicatorMemberResult
 from .measure import Measure, MeasureExecutor, MeasureMember
@@ -24,13 +26,7 @@ class Indicator(HTMLRenderable, Base):
     """
 
     __tablename__ = 'indicator'
-    __table_args__ = (
-        sa.CheckConstraint("grain IN ('episode', 'patient')", name="indicator_grain"),
-        sa.CheckConstraint("opportunity_selection IN ('any', 'first')", name="indicator_opportunity_selection"),
-        sa.CheckConstraint("numerator_reference IN ('cohort', 'denominator')", name="indicator_numerator_reference"),
-        sa.CheckConstraint("period_date_source IN ('cohort', 'denominator', 'numerator', 'completion')", name="indicator_period_date_source"),
-        sa.CheckConstraint("undated_numerator_policy IN ('exclude', 'presence')", name="indicator_undated_numerator_policy"),
-    )
+    __table_args__ = policy_constraints("indicator", {"grain": IndicatorGrain, **INDICATOR_POLICIES})
 
     indicator_id: so.Mapped[int] = so.mapped_column(primary_key=True)
     id = so.synonym('indicator_id')

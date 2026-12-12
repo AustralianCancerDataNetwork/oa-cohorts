@@ -11,6 +11,7 @@ from orm_loader.helpers import Base
 from sqlalchemy.exc import DBAPIError
 
 from ..core import ResultDateSource, RuleCombination, WindowPickStrategy
+from ..core.enums import WINDOW_POLICIES, MatchingScope
 from ..core.executability import ExecStatus, MeasureExecCheck
 from ..core.html_utils import (
     HTMLChild,
@@ -26,6 +27,7 @@ from ..errors import (  # noqa: F401 -- compatible error re-export
     MissingMaterializedViewError,
     reraise_schema_error,
 )
+from ._constraints import policy_constraints
 from .evidence import EvidenceCompiler, canonical_query
 from .subquery import Subquery
 from .typing import SQLQuery, _first_member_query
@@ -122,7 +124,7 @@ class Measure(HTMLRenderable, Base):
     """
     __tablename__ = "measure"
     __allow_unmapped__ = True
-    __table_args__ = (sa.CheckConstraint("matching_scope IN ('cancer', 'treatment')", name="measure_matching_scope"),)
+    __table_args__ = policy_constraints("measure", {"matching_scope": MatchingScope})
     measure_id: so.Mapped[int] = so.mapped_column(primary_key=True)
     id = so.synonym("measure_id")
 
@@ -423,12 +425,7 @@ class MeasureRelationship(HTMLRenderable, Base):
 class MeasureTemporalWindow(Base):
     """Window config for a temporal-window measure (1:1 with Measure via PK)."""
     __tablename__ = "measure_temporal_window"
-    __table_args__ = (
-        sa.CheckConstraint("anchor_selection IN ('first', 'latest', 'all')", name="window_anchor_selection"),
-        sa.CheckConstraint("anchor_order_date_role IN ('measure', 'start', 'end', 'completion')", name="window_anchor_order_date_role"),
-        sa.CheckConstraint("anchor_date_role IN ('measure', 'start', 'end', 'completion')", name="window_anchor_date_role"),
-        sa.CheckConstraint("candidate_date_role IN ('measure', 'start', 'end', 'completion')", name="window_candidate_date_role"),
-    )
+    __table_args__ = policy_constraints("window", WINDOW_POLICIES)
     anchor_selection: so.Mapped[str] = so.mapped_column(sa.String(6), default="first", server_default="first", nullable=False)
     anchor_order_date_role: so.Mapped[str] = so.mapped_column(sa.String(10), default="measure", server_default="measure", nullable=False)
     anchor_date_role: so.Mapped[str] = so.mapped_column(sa.String(10), default="measure", server_default="measure", nullable=False)
@@ -483,13 +480,9 @@ def _window_dependencies(measure: Measure) -> list[Measure]:
     cfg = measure.window_config
     if cfg is None:
         raise ValueError(f"Measure {measure.measure_id} has no temporal-window configuration")
-    choices = {"anchor_selection": ("first", "latest", "all"),
-               "anchor_order_date_role": ("measure", "start", "end", "completion"),
-               "anchor_date_role": ("measure", "start", "end", "completion"),
-               "candidate_date_role": ("measure", "start", "end", "completion")}
-    for field, allowed in choices.items():
+    for field, policy_type in WINDOW_POLICIES.items():
         value = getattr(cfg, field, None)
-        if value is not None and value not in allowed:
+        if value is not None and value not in policy_type.values():
             raise ValueError(f"Invalid {field}: {value!r}")
     anchor = getattr(cfg, "anchor_measure", None)
     if getattr(cfg, "anchor_measure_id", None) is not None and anchor is None:
@@ -520,7 +513,8 @@ def _validate_measure_dependencies(measure: Measure) -> None:
         if identity in nodes:
             continue
         nodes[identity] = node
-        if getattr(node, "matching_scope", None) not in (None, "cancer", "treatment"):
+        matching_scope = getattr(node, "matching_scope", None)
+        if matching_scope is not None and matching_scope not in MatchingScope.values():
             raise ValueError(f"Invalid matching_scope for measure {node.measure_id}")
         dependencies = list(node.children)
         if node.is_temporal_window:

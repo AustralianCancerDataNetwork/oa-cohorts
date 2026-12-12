@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from ..core import IndicatorGrain
+from ..core.enums import INDICATOR_POLICIES
 from .indicator_members import (
     IndicatorMemberResult,
     cohort_anchor_dates,
@@ -27,11 +28,8 @@ def policy(indicator, name, default):
 
 
 def validate_resolution_policy(indicator):
-    options = {"opportunity_selection": ("any", "first"),
-               "numerator_reference": ("cohort", "denominator"),
-               "period_date_source": ("cohort", "denominator", "numerator", "completion"),
-               "undated_numerator_policy": ("exclude", "presence")}
-    for name, choices in options.items():
+    for name, policy_type in INDICATOR_POLICIES.items():
+        choices = policy_type.values()
         value = getattr(indicator, name, None)
         if value is not None and value not in choices:
             raise ValueError(f"Invalid {name}: {value!r}; choose from {choices}")
